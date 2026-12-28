@@ -1,0 +1,22 @@
+@font-face{font-family:Forum;src:url(../../node_modules/@fontsource/forum/files/forum-latin-400-normal.woff2)}
+@font-face{font-family:Forum;src:url(../../node_modules/@fontsource/forum/files/forum-latin-ext-400-normal.woff2);unicode-range:U+100-2FF,U+1E00-1EFF}
+@font-face{font-family:Forum;src:url(../../node_modules/@fontsource/forum/files/forum-cyrillic-400-normal.woff2);unicode-range:U+400-45F}
+@font-face{font-family:Onest;font-weight:100 900;src:url(../../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2)}
+@font-face{font-family:Onest;font-weight:100 900;src:url(../../node_modules/@fontsource-variable/onest/files/onest-latin-ext-wght-normal.woff2);unicode-range:U+100-2FF,U+1E00-1EFF}
+@font-face{font-family:Onest;font-weight:100 900;src:url(../../node_modules/@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2);unicode-range:U+400-45F}
+:root{
+  color-scheme:dark;
+  --night:#16060a;      /* page ground, almost black wine */
+  --wine:#3d0711;       /* raised bands */
+  --red:#d4142a;        /* club red: buttons, accents */
+  --gold:#d9ac55;       /* lines, small gold text */
+  --gold-hi:#f6dfa4;
+  --cream:#f7efe2;      /* body text */
+  --muted:#c9b3a8;      /* secondary text on night/wine */
+  --line:#d9ac5540;
+  --foil:linear-gradient(176deg,#fff3cc 8%,#e9c678 34%,#b98432 56%,#f3d892 76%,#a87429 100%);
+  --display:Forum,"Times New Roman",serif;  /* 400 only; caps; gold foil */
+  --ui:Onest,system-ui,sans-serif;
+  --g:clamp(18px,4.5vw,72px);
+}
+.foil{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
