@@ -12,10 +12,10 @@ Pravi grb (štit, zlatna ivica, plava zvezda, dijagonala „ВОЈВОДИНА",
 - Sever 3.994: visok, dole beton, gore crvena sedišta, žuta stepeništa. Jug 3.480: odvojeni sivi i crveni blokovi, tunel za igrače, gosti.
 - Semafor je na jugoistoku. Iza zapada su zgrade sa crvenim krovovima, na istoku parking i Spens.
 
-## Delovi
+## Delovi (plan, kod još nije napisan; gotovi su samo tokens.css i ove beleške)
 - `surroundings.js`: grad, reflektori, nebo, dan i sumrak
 - `matches.js`, `tickets.js`: prave utakmice i cene iz sezone 2026/27, veza ka zvaničnoj prodaji
 - `content.js`, `sections.js`: utakmice, tabela, tim, istorija stadiona, klub, vesti, karte, ćirilica/latinica
-- Još nije početo: `seats.js`, `stadium.js`, `app.js`, `index.html`, build za v2, provera
+- Glavni deo: `seats.js`, `stadium.js`, `app.js`, `index.html`, build za v2, provera
 
 Oznaka „Konceptni redizajn. Nije zvanični sajt FK Vojvodina." ostaje u podnožju.
