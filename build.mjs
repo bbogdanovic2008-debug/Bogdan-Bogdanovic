@@ -1,7 +1,7 @@
 // Builds public/app.{js,css} and dist/karadjordje-3d.html, one file that opens without a server.
 import { existsSync } from 'node:fs';
 import { build } from 'esbuild';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, cp } from 'node:fs/promises';
 await build({ entryPoints: ['src/app.js'], bundle: true, minify: true, format: 'esm', target: 'es2022', outfile: 'public/app.js', loader: { '.woff2': 'dataurl' }, logLevel: 'info' });
 const [html, js, css] = await Promise.all(['public/index.html', 'public/app.js', 'public/app.css'].map(f => readFile(f, 'utf8')));
 await mkdir('dist', { recursive: true });
@@ -17,4 +17,14 @@ for (const v of ['v2', 'v3']) {
   await writeFile(`dist/karadjordje-${v}.html`, h.replace('<!--CREST-->', () => crest)
     .replace('<link rel="stylesheet" href="app.css">', () => `<style>${c}</style>`)
     .replace('<script type="module" src="app.js"></script>', () => `<script type="module">${j.replaceAll('</script', '<\\/script')}</script>`));
+}
+
+// Version 4: small page plus pictures, in dist/karadjordje-v4
+if (!existsSync('v4/public/img/air.webp')) console.log('v4: pictures are missing, see v4/NOTES.md');
+else {
+  await build({ entryPoints: ['v4/src/app.js'], bundle: true, minify: true, format: 'esm', target: ['safari15', 'chrome90', 'firefox90'], outfile: 'v4/public/app.js', loader: { '.woff2': 'dataurl', '.webp': 'dataurl' }, logLevel: 'info' });
+  const [h, crest] = await Promise.all(['v4/public/index.html', 'v4/src/crest.svg'].map(f => readFile(f, 'utf8'))), out = 'dist/karadjordje-v4';
+  await mkdir(out, { recursive: true }); await writeFile(`${out}/index.html`, h.replace('<!--CREST-->', () => crest));
+  for (const f of ['app.js', 'app.css']) await cp(`v4/public/${f}`, `${out}/${f}`);
+  await cp('v4/public/img', `${out}/img`, { recursive: true });
 }
