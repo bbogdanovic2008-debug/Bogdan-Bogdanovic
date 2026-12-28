@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl" data-script="cyr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Воша: стадион и карте</title>
+<meta name="description" content="Концептни редизајн сајта ФК Војводина: 3D стадион Карађорђе, избор седишта, утакмице, тим и историја.">
+<meta name="theme-color" content="#16060a">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><!--CREST--></svg>
+<a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
+
+<header class="top" id="top">
+  <a class="t-brand" href="#pocetak" aria-label="FK Vojvodina, početak"><svg viewBox="0 0 139 200"><use href="#crest"/></svg><span><b class="foil">Vojvodina</b><small>Novi Sad</small></span></a>
+  <nav class="t-nav" id="nav" aria-label="Glavni meni"><a href="#utakmice">Utakmice</a><a href="#tim">Tim</a><a href="#stadion">Stadion</a><a href="#klub">Klub</a><a href="#vesti">Vesti</a><a href="#karte">Karte</a></nav>
+  <div class="t-side"><button class="t-script notranslit" id="script" aria-label="Promeni pismo: ćirilica ili latinica">Lat</button><button class="t-cart" data-act="tickets">Moje karte <i id="count" hidden></i></button><button class="t-menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Meni"><i></i><i></i></button></div>
+</header>
+
+<main>
+<section class="stage" id="pocetak">
+  <div class="view" id="view">
+    <canvas id="gl" tabindex="-1" aria-label="3D stadion. Strelicama menjaš sedište, Enter potvrđuje, Escape vraća nazad."></canvas>
+    <div class="veil" aria-hidden="true"></div>
+
+    <div class="act a1" data-from="-1" data-to=".2"><p>Stadion</p><h1 class="foil">Karađorđe</h1></div>
+    <div class="act foot1" data-from="-1" data-to=".2"><p id="nextMatch"></p><button class="btn" data-act="book">Izaberi sedište</button><button class="btn line" data-act="explore">Razgledaj stadion</button></div>
+    <div class="act a2" data-from=".3" data-to=".52"><h2 class="foil">Zapad</h2><p>4.302 mesta na jedinoj tribini sa krovom, uz svečanu ložu i galerije „66“ i „89“.</p></div>
+    <div class="act a3" data-from=".62" data-to=".78"><h2 class="foil">Voša</h2><p>Nadimak iz 1966, od reči „Vojvodina šampion“. Danas je ispisan sedištima.</p></div>
+    <div class="act a4" data-from=".9" data-to="2"><h2 class="foil">Pogled sa zapada</h2><p>Zapad 5, red 14, sedište 12. Isti pogled možeš da proveriš za svako mesto na zapadu i istoku.</p><button class="btn" data-act="book">Izaberi sedište</button></div>
+
+    <button class="mode" id="mode" aria-pressed="true"><i></i><span>Veče</span></button>
+
+    <div class="book">
+      <div class="b-top"><button class="btn line" data-act="exit">Nazad na sajt</button><label class="b-match"><span>Utakmica</span><select id="match"></select></label><button class="btn line b-cart" data-act="tickets">Moje karte <i id="count2" hidden></i></button></div>
+      <div class="b-head" data-v="stand"><h2 class="foil" id="standName"></h2><p id="standInfo"></p></div>
+      <div class="b-tabs" data-v="stand" role="group" aria-label="Tribina"><button data-stand="W">Zapad</button><button data-stand="E">Istok</button><button data-stand="N">Sever</button><button data-stand="S">Jug</button></div>
+      <div id="chips" data-v="stand"></div>
+      <div class="b-sec" data-v="sector"><button class="btn line" data-act="stand">Cela tribina</button><div class="step"><button id="prev" aria-label="Prethodni sektor">‹</button><output id="sec"></output><button id="next" aria-label="Sledeći sektor">›</button></div></div>
+      <div class="b-zoom" data-v="stand sector"><button id="out" aria-label="Udalji">−</button><button id="in" aria-label="Približi">+</button></div>
+      <p class="b-key" id="key" data-v="sector"><span><i class="k1"></i>Izabrano</span><span><i class="k2"></i>Zauzeto (primer)</span></p>
+      <div class="pick" id="pick" hidden><div><b id="pickName"></b><span id="pickPrice"></span></div><button id="clear" aria-label="Poništi izbor">✕</button><button class="btn line" data-act="look">Pogled sa mesta</button><button class="btn" data-act="confirm">Dodaj kartu</button></div>
+      <div class="b-seat" data-v="seat"><button class="btn line" data-act="unlook">Nazad na sedište</button><p id="seatName"></p><button class="btn" data-act="confirm">Dodaj kartu</button></div>
+      <div id="tip" hidden></div><p id="toast" role="status" hidden></p>
+    </div>
+    <div id="fade" aria-hidden="true"></div>
+  </div>
+</section>
+<div id="sadrzaj" class="sections"></div>
+</main>
+<div id="load"><svg viewBox="0 0 139 200"><use href="#crest"/></svg><p>Палимо рефлекторе…</p></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

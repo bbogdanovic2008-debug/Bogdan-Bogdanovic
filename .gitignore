@@ -2,3 +2,5 @@ dist/
 node_modules/
 public/app.js*
 public/app.css*
+v2/public/app.js*
+v2/public/app.css*
