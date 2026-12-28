@@ -23,9 +23,10 @@
   <div class="view" id="view">
     <canvas id="gl" tabindex="-1" aria-label="3D stadion. Strelicama menjaš sedište, Enter potvrđuje, Escape vraća nazad."></canvas>
     <div class="veil" aria-hidden="true"></div>
+    <p id="status" role="status">Овај преглед не покреће сајт. Преузми фајл и отвори га у прегледачу Chrome или Safari.</p>
 
-    <div class="act a1" data-from="-1" data-to=".2"><p>Stadion</p><h1 class="foil">Karađorđe</h1></div>
-    <div class="act foot1" data-from="-1" data-to=".2"><p id="nextMatch"></p><button class="btn" data-act="book">Izaberi sedište</button><button class="btn line" data-act="explore">Razgledaj stadion</button></div>
+    <div class="act a1 on" data-from="-1" data-to=".2"><p data-lat="Stadion">Стадион</p><h1 class="foil" data-lat="Karađorđe">Карађорђе</h1></div>
+    <div class="act foot1 on" data-from="-1" data-to=".2"><p id="nextMatch"></p><button class="btn" data-act="book">Izaberi sedište</button><button class="btn line" data-act="explore">Razgledaj stadion</button></div>
     <div class="act a2" data-from=".3" data-to=".52"><h2 class="foil">Zapad</h2><p>4.302 mesta na jedinoj tribini sa krovom, uz svečanu ložu i galerije „66“ i „89“.</p></div>
     <div class="act a3" data-from=".62" data-to=".78"><h2 class="foil">Voša</h2><p>Nadimak iz 1966, od reči „Vojvodina šampion“. Danas je ispisan sedištima.</p></div>
     <div class="act a4" data-from=".9" data-to="2"><h2 class="foil">Pogled sa zapada</h2><p>Zapad 5, red 14, sedište 12. Isti pogled možeš da proveriš za svako mesto na zapadu i istoku.</p><button class="btn" data-act="book">Izaberi sedište</button></div>
@@ -49,7 +50,22 @@
 </section>
 <div id="sadrzaj" class="sections"></div>
 </main>
-<div id="load"><svg viewBox="0 0 139 200"><use href="#crest"/></svg><p>Палимо рефлекторе…</p></div>
+<script>
+// Plain script: runs even when the 3D module can't, so the page always says what is going on.
+(function () {
+  var d = document.documentElement, s = document.getElementById('status');
+  d.className += ' js';
+  window.__fail = function (why) {
+    if (window.__k3d) return;
+    d.classList.add('no3d'); s.hidden = false;
+    s.textContent = 'Овај уређај није покренуо 3D стадион. Остатак сајта ради нормално.';
+    if (why) { var i = document.createElement('small'); i.textContent = String(why).slice(0, 140); s.appendChild(i); }
+  };
+  window.addEventListener('error', function (e) { if (e.message) window.__fail(e.message); });
+  s.textContent = '3D стадион се учитава…';
+  setTimeout(function () { if (!window.__k3d && !d.classList.contains('no3d')) s.textContent = '3D стадион се још учитава. Сајт већ можеш да разгледаш.'; }, 9000);
+})();
+</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

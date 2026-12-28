@@ -10,7 +10,7 @@ import './tokens.css'; import './app.css'; import './sections.css'; import './ti
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement;
 const { clamp, lerp } = THREE.MathUtils, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const lowPower = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900;
+const lowPower = matchMedia('(pointer: coarse)').matches;
 const label = q => `${STANDS[q.st].name} ${q.s} · Red ${q.r} · Sedište ${q.c}`, rsd = n => n.toLocaleString('sr-Latn-RS') + ' RSD';
 const STANDS = {
   W: { name: 'Zapad', info: '4.302 mesta, jedina natkrivena tribina. Izaberi sektor.' }, E: { name: 'Istok', info: '2.772 mesta naspram zapada. Izaberi sektor.' },
@@ -22,8 +22,12 @@ const home = MATCHES.find(m => new Date(m.date + 'T23:59:59') > new Date()) ?? M
 let api = null, match = home.id;
 $('#nextMatch').innerHTML = `<b>Vojvodina – ${home.opponent}</b><br>${fmtDate(home.date)} na Karađorđu`;
 $('#match').innerHTML = MATCHES.map(m => `<option value="${m.id}">${m.opponent}, ${fmtDate(m.date)}</option>`).join('');
+$$('[data-lat]').forEach(e => { e.textContent = e.dataset.lat; }); // written in Cyrillic for viewers without scripts
 initScript();
-mountSections($('#sadrzaj'), { onBook: id => api?.book(id), onView: n => api?.show({ west: 'W', east: 'E', north: 'N', south: 'S' }[n] ?? 'W') });
+let early = null; // a booking tap made before the 3D is ready
+const when = f => { if (api) return f(); early = f; scrollTo({ top: 0 }); if (!root.classList.contains('no3d')) say($('#status'), '3D stadion se učitava, odmah otvaram izbor sedišta…'); };
+document.addEventListener('click', e => { if (!api && e.target.closest('[data-act=book]')) when(() => api.book()); });
+mountSections($('#sadrzaj'), { onBook: id => when(() => api.book(id)), onView: n => when(() => api.show({ west: 'W', east: 'E', north: 'N', south: 'S' }[n] ?? 'W')) });
 const syncScript = () => { $('#script').textContent = root.dataset.script === 'cyr' ? 'Lat' : 'Ћир'; };
 syncScript(); window.__script?.();
 $('#script').onclick = () => { const v = root.dataset.script === 'cyr' ? 'lat' : 'cyr'; window.__setScript(v); syncScript(); };
@@ -31,20 +35,24 @@ const menu = on => { $('#nav').classList.toggle('open', on); $('#menu').setAttri
 $('#menu').onclick = () => menu(!$('#nav').classList.contains('open')); $('#nav').onclick = () => menu(false);
 const say = (el, t) => { el.textContent = t; window.__script?.(el); };
 
-boot().catch(e => { console.error(e); const p = $('#load p'); p.textContent = 'Ovaj pregledač ne prikazuje 3D, ali ostatak sajta radi.'; root.classList.add('no3d'); setTimeout(() => $('#load').classList.add('done'), 2200); });
+// If an earlier try never finished (a phone ran out of memory and reloaded), start lighter; after two, skip 3D.
+const KEY = 'karadjordje.boot', tries = { get n() { try { return +sessionStorage.getItem(KEY) || 0; } catch { return 0; } }, set n(v) { try { sessionStorage.setItem(KEY, v); } catch {} } };
+const pastTries = tries.n, wait = ms => new Promise(r => setTimeout(r, ms));
+if (pastTries > 1) { tries.n = 0; window.__fail('3D је искључен после два неуспела покушаја. Освежи страницу за нови покушај.'); }
+else { tries.n = pastTries + 1; boot().catch(e => { console.error(e); tries.n = 0; window.__fail(e?.message ?? e); }); }
 
 async function boot() {
-  await Promise.all(['600 40px Naslov', '800 40px Onest'].map(f => document.fonts.load(f, 'ФК ВОЈВОДИНА КАРАЂОРЂЕ Đ 0123'))).catch(() => {});
-  await new Promise(r => setTimeout(r, 40));
-  const canvas = $('#gl'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  await wait(60); // let the page paint first
+  await Promise.race([wait(2500), Promise.all(['600 40px Naslov', '800 40px Onest'].map(f => document.fonts.load(f, 'ФК ВОЈВОДИНА КАРАЂОРЂЕ Đ 0123')))]).catch(() => {});
+  const lite = pastTries > 0, canvas = $('#gl'), renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: lowPower ? 'default' : 'high-performance' });
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 1, 4000);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
   const hemi = new THREE.HemisphereLight(0xffffff, 0x8d7f70, 1), sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(lowPower ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .05;
+  sun.shadow.mapSize.setScalar(lite ? 1024 : lowPower ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .05;
   Object.assign(sun.shadow.camera, { left: -128, right: 128, top: 104, bottom: -104, near: 20, far: 420 }); scene.add(hemi, sun);
   const spots = [[70, 70], [-70, 70], [70, -70], [-70, -70]].map(([x, z]) => { const s = new THREE.SpotLight(0xfff6e6, 0, 0, .62, .75, 0); s.position.set(x, 46, z); s.target.position.set(-x * .12, 2, -z * .3); scene.add(s, s.target); return s; });
-  const stadium = createStadium({ lowPower }), city = createSurroundings(); scene.add(stadium.root, city.root);
+  const stadium = createStadium({ lowPower }); await wait(0); const city = createSurroundings(); scene.add(stadium.root, city.root);
 
   /* ---- state ---- */
   let booking = false, view = 'site', stand = 'W', sector = 5, picked = -1, hover = -1, dirty = true, w = 1, h = 1, tween = null, prog = -1, mode = 'dusk', returnY = 0, opener = null, onscreen = true;
@@ -119,7 +127,7 @@ async function boot() {
     through(() => { root.classList.add('booking'); $$('.top, #sadrzaj').forEach(e => { e.inert = true; }); canvas.tabIndex = 0; resize(); goStand(s, true); canvas.focus({ preventScroll: true }); });
   }
   function exit() { through(() => { booking = false; picked = -1; root.classList.remove('booking'); $$('.top, #sadrzaj').forEach(e => { e.inert = false; }); canvas.tabIndex = -1; setView('site'); scrollTo({ top: returnY, behavior: 'instant' }); resize(); opener?.focus?.({ preventScroll: true }); }); }
-  api = { book(id, el) { if (id) { match = id; $('#match').value = id; paintAll(); } enter('W', el); }, show: s => enter(s) };
+  const ready = { book(id, el) { if (id) { match = id; $('#match').value = id; paintAll(); } enter('W', el); }, show: s => enter(s) };
 
   function pick(i, move = true) {
     const q = seats[i]; if (taken(q)) return toast('To sedište je zauzeto.');
@@ -202,7 +210,7 @@ async function boot() {
     const p = clamp(scrollY / (stage.offsetHeight - h), 0, 1); if (p !== prog) { prog = p; Object.assign(goal, storyPose(p)); chapters.forEach(([el, a, b]) => el.classList.toggle('on', p >= a && p <= b)); wake(); }
   }
   function resize() {
-    w = $('#view').clientWidth; h = $('#view').clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, lowPower ? 1.6 : 2)); renderer.setSize(w, h, false); camera.aspect = w / h; shots = story();
+    w = $('#view').clientWidth; h = $('#view').clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1 : lowPower ? 1.5 : 2)); renderer.setSize(w, h, false); camera.aspect = w / h; shots = story();
     if (!booking) { prog = -1; onScroll(); jump(storyPose(prog)); } else if (view === 'stand') jump(pose.stand()); else if (view === 'sector') jump(picked >= 0 ? pose.close(seats[picked]) : pose.sector()); wake();
   }
   let last = performance.now();
@@ -223,6 +231,9 @@ async function boot() {
   addEventListener('resize', resize); addEventListener('scroll', onScroll, { passive: true }); canvas.addEventListener('webglcontextrestored', () => { renderer.shadowMap.needsUpdate = true; wake(); });
   resize(); setMode('dusk'); setView('site'); paintAll();
   if (location.hash && $(location.hash)) $(location.hash).scrollIntoView();
-  requestAnimationFrame(t => { last = t; frame(t); $('#load').classList.add('done'); });
+  await Promise.race([wait(12000), renderer.compileAsync(scene, camera)]).catch(() => {}); // shaders without freezing the page
+  last = performance.now(); frame(last); tries.n = 0; root.classList.add('ready'); api = ready;
+  if (canvas.getContext && renderer.getContext().isContextLost()) throw new Error('WebGL context lost');
   window.__k3d = { get state() { return { view, stand, sector, match, picked: picked >= 0 ? seats[picked].id : null, moving: !!tween || (dirty && onscreen), prog: +prog.toFixed(2), calls: renderer.info.render.calls, tris: renderer.info.render.triangles }; } };
+  early?.();
 }

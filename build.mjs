@@ -9,7 +9,7 @@ await writeFile('dist/karadjordje-3d.html', html
   .replace('<script type="module" src="app.js"></script>', () => `<script type="module">${js.replaceAll('</script', '<\\/script')}</script>`));
 
 // Version 2
-const opt = { entryPoints: ['v2/src/app.js'], bundle: true, minify: true, format: 'esm', target: 'es2022', outfile: 'v2/public/app.js', loader: { '.woff2': 'dataurl' }, logLevel: 'info' };
+const opt = { entryPoints: ['v2/src/app.js'], bundle: true, minify: true, format: 'esm', target: ['safari15', 'chrome90', 'firefox90'], outfile: 'v2/public/app.js', loader: { '.woff2': 'dataurl', '.jpg': 'dataurl' }, logLevel: 'info' };
 await build(opt);
 const [h2, j2, c2, crest] = await Promise.all(['v2/public/index.html', 'v2/public/app.js', 'v2/public/app.css', 'v2/src/crest.svg'].map(f => readFile(f, 'utf8')));
 await writeFile('dist/karadjordje-v2.html', h2.replace('<!--CREST-->', () => crest)
