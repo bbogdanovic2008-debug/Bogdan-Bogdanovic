@@ -1,0 +1,18 @@
+{
+  "name": "karadjordje-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "esbuild src/app.js --bundle --format=esm --outfile=public/app.js --sourcemap --loader:.woff2=dataurl --servedir=public --serve=5173",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/sofia-sans-extra-condensed": "^6.0.0",
+    "three": "^0.186.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

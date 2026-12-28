@@ -1,0 +1,206 @@
+.tk-drawer {
+  --tk-red: var(--red, #dc1428);
+  --tk-ink: var(--ink, #15161a);
+  --tk-gold: var(--gold, #f2b41b);
+  --tk-line: var(--line, #e2e4e8);
+  --tk-muted: var(--muted, #5d616b);
+  --tk-display: var(--display, 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif);
+  position: fixed;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: 440px;
+  max-width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #fff;
+  color: var(--tk-ink);
+  font: 400 15px/1.45 var(--ui, 'Inter', 'Helvetica Neue', Arial, sans-serif);
+}
+.tk-drawer[open] { animation: tk-in .28s cubic-bezier(.2, .8, .2, 1); }
+.tk-drawer::backdrop { background: rgb(21 22 26 / .55); }
+.tk-drawer[open]::backdrop { animation: tk-fade .28s ease-out; }
+@keyframes tk-in { from { transform: translateX(100%); } }
+@keyframes tk-fade { from { opacity: 0; } }
+.tk-lock { overflow: hidden; }
+
+.tk-drawer :where(*, *::before, *::after) { box-sizing: border-box; }
+.tk-drawer :where(h2, h3, h4, p, ul, dl, dd) { margin: 0; padding: 0; }
+.tk-drawer :where(ul) { list-style: none; }
+.tk-drawer :where(button) { font: inherit; color: inherit; cursor: pointer; }
+.tk-drawer button:focus-visible { outline: 3px solid var(--tk-ink); outline-offset: 2px; }
+.tk-drawer :is(h2, h3):focus { outline: none; }
+
+.tk-panel { display: flex; flex-direction: column; height: 100%; }
+.tk-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 14px 24px;
+  border-bottom: 1px solid var(--tk-line);
+}
+.tk-title {
+  font: italic 900 34px/1 var(--tk-display);
+  text-transform: uppercase;
+}
+.tk-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+.tk-close:hover { background: #f1f2f4; }
+.tk-icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.tk-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 12px 4px 24px;
+  background: var(--tk-ink);
+  color: #fff;
+  font-size: 14px;
+}
+.tk-drawer .tk-undo-btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--tk-gold);
+  font-weight: 700;
+}
+.tk-undo-btn:hover { text-decoration: underline; }
+.tk-drawer .tk-undo-btn:focus-visible { outline-color: var(--tk-gold); outline-offset: -4px; }
+
+.tk-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 24px; }
+.tk-section + .tk-section { margin-top: 32px; }
+.tk-h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.tk-count { color: var(--tk-muted); font-size: 14px; font-weight: 400; }
+
+.tk-group + .tk-group { margin-top: 20px; }
+.tk-sector { padding-bottom: 6px; border-bottom: 2px solid var(--tk-ink); font-size: 14px; font-weight: 700; }
+.tk-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 12px;
+  padding-top: 12px;
+  border-bottom: 1px solid var(--tk-line);
+}
+.tk-seat { font-weight: 600; }
+.tk-price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-row .tk-acts { grid-column: 1 / -1; }
+.tk-acts { display: flex; justify-content: space-between; margin: 0 -8px; }
+.tk-link {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.tk-drawer .tk-link { color: var(--tk-red); }
+.tk-drawer .tk-quiet { color: var(--tk-muted); }
+.tk-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.tk-item + .tk-item { margin-top: 12px; }
+.tk-ticket { filter: drop-shadow(0 1px 1px rgb(21 22 26 / .2)) drop-shadow(0 6px 14px rgb(21 22 26 / .12)); }
+/* Each half has its two corners at the tear line cut out, so the shadow follows the notches. */
+.tk-main {
+  padding: 16px 20px 18px;
+  border-radius: 6px 6px 0 0;
+  color: #fff;
+  background: linear-gradient(115deg, transparent 85%, rgb(255 255 255 / .16) 85% 88%, transparent 88% 91%, rgb(255 255 255 / .1) 91%) var(--tk-red);
+  -webkit-mask: radial-gradient(circle 9px at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle 9px at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.tk-match { font-size: 15px; font-weight: 700; }
+.tk-place { font-size: 13px; }
+.tk-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.tk-facts dt { font-size: 13px; }
+.tk-facts dd { font: italic 900 50px/1 var(--tk-display); }
+.tk-stub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px 14px 20px;
+  border-radius: 0 0 6px 6px;
+  background: #fff;
+  -webkit-mask: radial-gradient(circle 9px at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle 9px at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 9px at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.tk-stub::before {
+  content: '';
+  position: absolute;
+  inset: 0 14px auto;
+  border-top: 2px dashed #b9bcc4;
+}
+.tk-demo {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: var(--tk-gold);
+  color: #15161a;
+  font-size: 14px;
+  font-weight: 700;
+}
+.tk-meta { margin-top: 8px; color: var(--tk-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tk-code { flex: none; width: 84px; height: 84px; fill: var(--tk-ink); }
+
+.tk-empty { padding: 32px 0; }
+.tk-empty-title { margin-bottom: 6px; font-size: 18px; font-weight: 700; }
+.tk-secondary, .tk-primary { min-height: 48px; padding: 0 20px; border-radius: 6px; font-weight: 700; }
+.tk-drawer .tk-secondary { margin-top: 20px; border: 1px solid var(--tk-line); background: #fff; }
+.tk-secondary:hover { background: #f1f2f4; }
+.tk-drawer .tk-primary { width: 100%; margin: 12px 0; border: 0; background: var(--tk-red); color: #fff; font-size: 16px; }
+.tk-primary:hover { filter: brightness(.9); }
+
+.tk-foot {
+  flex: none;
+  padding: 14px 24px max(14px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--tk-line);
+}
+.tk-event { font-size: 14px; }
+.tk-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.tk-total strong { font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tk-note { color: var(--tk-muted); font-size: 13px; line-height: 1.4; }
+.tk-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 520px) {
+  .tk-drawer { width: 100%; }
+  .tk-head { padding: 8px 8px 8px 16px; }
+  .tk-title { font-size: 30px; }
+  .tk-undo { padding-left: 16px; }
+  .tk-body { padding: 16px 16px 20px; }
+  .tk-foot { padding-inline: 16px; }
+}
+/* Landscape phones: let everything scroll together so the footer cannot crowd out the list. */
+@media (max-height: 480px) {
+  .tk-panel { overflow-y: auto; }
+  .tk-body { flex: none; overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-drawer[open], .tk-drawer[open]::backdrop { animation: none; }
+}
