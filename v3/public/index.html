@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="sr-Cyrl" data-script="cyr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Воша: стадион и карте</title>
+<meta name="description" content="Концептни редизајн сајта ФК Војводина: прави стадион Карађорђе у 360°, избор седишта, утакмице, тим и историја.">
+<meta name="theme-color" content="#16060a">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><!--CREST--></svg>
+<a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
+
+<header class="top" id="top">
+  <a class="t-brand" href="#pocetak" aria-label="FK Vojvodina, početak"><svg viewBox="0 0 139 200"><use href="#crest"/></svg><span><b class="foil">Vojvodina</b><small>Novi Sad</small></span></a>
+  <nav class="t-nav" id="nav" aria-label="Glavni meni"><a href="#utakmice">Utakmice</a><a href="#tim">Tim</a><a href="#stadion">Stadion</a><a href="#klub">Klub</a><a href="#vesti">Vesti</a><a href="#karte">Karte</a></nav>
+  <div class="t-side"><button class="t-script notranslit" id="script" aria-label="Promeni pismo: ćirilica ili latinica">Lat</button><button class="t-cart" data-act="tickets"><span>Moje </span><b>karte</b> <i id="count" hidden></i></button><button class="t-menu" id="menu" aria-expanded="false" aria-controls="nav" aria-label="Meni"><i></i><i></i></button></div>
+</header>
+
+<main>
+<section class="stage" id="pocetak">
+  <div class="view" id="view">
+    <div class="pano" id="pano" tabindex="-1" role="img" aria-label="Fotografija stadiona Karađorđe u 360 stepeni, sa sredine terena"><div class="cube" id="cube"></div></div>
+    <svg class="map" id="map" aria-hidden="true"></svg>
+    <div class="shade" aria-hidden="true"></div>
+    <div class="hero"><p data-lat="Stadion">Стадион</p><h1 data-lat="Karađorđe">Карађорђе</h1></div>
+    <div class="foot"><p id="nextMatch"></p><button class="btn" data-act="book">Izaberi sedište</button><button class="btn line" data-act="look">Razgledaj 360°</button></div>
+    <div id="spots"></div>
+    <div class="turn"><button id="tl" aria-label="Okreni levo">‹</button><button id="tr" aria-label="Okreni desno">›</button></div>
+    <a class="credit notranslit" href="https://www.newdigitalvision.com/novisad/fcvojvodina01.html" target="_blank" rel="noopener">© New Digital Vision</a>
+
+    <div class="book">
+      <div class="b-top"><button class="btn line" data-act="exit">Nazad na sajt</button><label class="b-match"><span>Utakmica</span><select id="match"></select></label><button class="btn line b-cart" data-act="tickets">Moje karte <i id="count2" hidden></i></button></div>
+      <div class="panel" id="panel">
+        <div class="p-head"><div><h2 id="pTitle"></h2><p id="pInfo"></p></div><button class="btn line" id="pBack" hidden>Cela tribina</button></div>
+        <div class="p-sectors" id="sectors" role="group" aria-label="Sektor"></div>
+        <div class="p-seats" id="seats" hidden><div class="grid" id="grid" role="grid" aria-label="Sedišta"></div><p class="pitch">Teren</p></div>
+        <div class="p-foot" id="pFoot"><p class="key"><span><i></i>Slobodno</span><span><i class="k2"></i>Zauzeto (primer)</span></p><div class="pick" id="pick" hidden><p><b id="pickName"></b><span id="pickPrice"></span></p><button class="btn" data-act="confirm">Dodaj kartu</button></div></div>
+        <div class="b-tabs" role="group" aria-label="Tribina"><button data-stand="W">Zapad</button><button data-stand="N">Sever</button><button data-stand="E">Istok</button><button data-stand="S">Jug</button></div>
+      </div>
+      <p id="toast" role="status" hidden></p>
+    </div>
+  </div>
+</section>
+<div id="sadrzaj" class="sections"></div>
+</main>
+<noscript><p class="nojs">Овај преглед не покреће сајт. Преузми фајл и отвори га у прегледачу Chrome или Safari.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
