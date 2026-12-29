@@ -5,6 +5,7 @@ const $ = s => document.querySelector(s), W = 1280, H = 720, clamp = (v, a, b) =
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function createStage({ onSector, onSeat, seatState }) {
+  const arrowEl = document.querySelector('#tl'), $turn = () => arrowEl?.offsetParent ? arrowEl.offsetTop + arrowEl.offsetHeight / 2 : 0;
   const view = $('#view'), cv = $('#air'), g = cv.getContext('2d'), chips = [...document.querySelectorAll('.spot')];
   let odd = false, slack = 0, mode = 'air', w = 1, h = 1, dpr = 1, zone = [0, 1], scene = {}, drift = !calm, visible = true, dirty = true, last = performance.now(), clock = 0, hover = null;
   const cam = { x: 640, y: 360, z: 1 }, goal = { ...cam }, eye = { yaw: -24, pitch: 9, fov: 60 }, look = { ...eye };
@@ -66,7 +67,16 @@ export function createStage({ onSector, onSeat, seatState }) {
   }
   function draw() {
     let put; if (mode === 'air') { drawAir(); put = s => to(s.chip); } else { const p = drawPano(eye, w, h); put = s => p(s.yaw, -3.4); }
-    if (!scene.booking) for (const b of chips) { const p = put(STANDS[b.dataset.stand]); const arrow = p && Math.abs(p[1] - h * .42) < 48 ? 118 : 56; b.hidden = !p || p[0] < -20 || p[0] > w + 20 || p[1] < 104 || p[1] > h - 130; if (p) b.style.transform = `translate(${clamp(p[0], arrow, w - arrow).toFixed(1)}px,${p[1].toFixed(1)}px)`; }
+    if (!scene.booking) {
+      // keep the names on screen, off the two arrows and off each other
+      const T = $turn(), done = T ? [[29 + 12, T, 62, 50], [w - 41, T, 62, 50]] : [];
+      for (const b of chips) {
+        const p = put(STANDS[b.dataset.stand]); b.hidden = !p || p[0] < -20 || p[0] > w + 20 || p[1] < 104 || p[1] > h - 130; if (b.hidden) continue;
+        const bw = b.offsetWidth || 90, bh = b.offsetHeight || 44, X = clamp(p[0], bw / 2 + 12, w - bw / 2 - 12); let Y = p[1];
+        for (let n = 0; n < 3; n++) for (const [ox, oy, ow, oh] of done) if (Math.abs(X - ox) < (bw + ow) / 2 + 4 && Math.abs(Y - oy) < (bh + oh) / 2 + 4) Y = oy + (bh + oh) / 2 + 5;
+        done.push([X, Y, bw, bh]); b.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;
+      }
+    }
   }
   function frame(now) {
     requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .1); last = now; slack += dt; if (!visible || document.hidden) return;

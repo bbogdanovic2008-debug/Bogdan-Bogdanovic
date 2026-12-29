@@ -2,11 +2,11 @@
   --tk-ground: var(--night, #16060a);
   --tk-wine: var(--wine, #3d0711);
   --tk-red: var(--red, #d4142a);
-  --tk-gold: var(--gold, #d9ac55);
+  --tk-gold: var(--gold, #e9c9c9);
   --tk-hi: var(--gold-hi, #f6dfa4);
   --tk-cream: var(--cream, #f7efe2);
   --tk-muted: var(--muted, #c9b3a8);
-  --tk-line: var(--line, #d9ac5540);
+  --tk-line: var(--line, #e9c9c940);
   --tk-display: var(--display, sans-serif);
   color-scheme: dark;
   position: fixed;
