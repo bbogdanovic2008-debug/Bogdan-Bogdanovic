@@ -33,7 +33,7 @@ export const SQUAD = [
     [1, 'Matija', 'Gočmanac', SR], [12, 'Dragan', 'Rosić', SR], [71, 'Bogdan', 'Bogdanović', SR]] },
   { id: 'odbrana', name: 'Odbrana', players: [
     [2, 'Kufre', 'Eta', 'Kamerun'], [5, 'Đorđe', 'Crnomarković', SR], [6, 'Siniša', 'Tanjga', SR],
-    [13, 'Vladan', 'Novevski', 'Srbija / Makedonija'], [15, 'Erhan', 'Mašović', SR], [16, 'Mihai', 'Butean', 'Rumunija'],
+    [13, 'Vladan', 'Novevski', 'Srbija / Severna Makedonija'], [15, 'Erhan', 'Mašović', SR], [16, 'Mihai', 'Butean', 'Rumunija'],
     [22, 'Lazar', 'Nikolić', SR], [23, 'Lukas', 'Baros', 'Brazil'], [26, 'Kornel', 'Suč', 'Mađarska'], [66, 'Mateja', 'Gašić', SR]] },
   { id: 'vezni', name: 'Vezni red', players: [
     [4, 'Marko', 'Poletanović', SR], [7, 'Stefan', 'Mitrović', SR], [8, 'Marko', 'Veličković', SR],
@@ -56,7 +56,7 @@ export const TIMELINE = [
   { year: 1931, title: 'Prvi krov', has: ['west', 'roof'], now: ['roof'],
     text: 'Zapadna tribina, tada jedina, proširena je i natkrivena. Primala je oko 500 gledalaca. Ostale strane terena su ograđene.' },
   { year: 1967, title: 'Takačeve oči', has: ['west', 'roof', 'lights2'], now: ['lights2'], big: true, figure: ['35.000', 'gledalaca protiv Seltika, najviše u istoriji stadiona'],
-    text: 'Silvester Takač prešao je u Ren, a od tog novca podignuta su dva reflektora. Prvi put su upaljena 1. marta, u četvrtfinalu Kupa evropskih šampiona protiv Seltika. Vojvodina je pobedila 1:0.' },
+    text: 'Silvester Takač prešao je u Ren, a od tog novca podignuta su dva reflektora. Navijači su ih prozvali Takačeve oči. Prvi put su upaljena 1. marta, u četvrtfinalu Kupa evropskih šampiona protiv Seltika. Vojvodina je pobedila 1:0.' },
   { year: 1979, title: 'Oluja ruši krov', has: ['west', 'broken', 'lights2'], now: ['broken'],
     text: 'Vetar je 16. februara dostizao 170 km na sat i srušio krov zapadne tribine. Ljudskih žrtava nije bilo, a krov je podignut ponovo.' },
   { year: 1991, title: 'Severna tribina', has: ['west', 'roof', 'lights2', 'north'], now: ['north'],
@@ -66,7 +66,7 @@ export const TIMELINE = [
   { year: 2007, title: 'Ponovo Karađorđe', has: ['west', 'roof', 'north', 'track'], now: ['name'],
     text: 'Posle Drugog svetskog rata stadion se zvao Gradski. Odlukom grada od 2. aprila vraćeno mu je prvo ime. Iste godine sever je dobio stolice.' },
   { year: 2009, title: 'Semafor u boji', has: ['west', 'roof', 'north', 'track', 'board'], now: ['board'],
-    text: 'Za juniorsko Evropsko prvenstvo u atletici postavljen je semafor od 41 kvadratnog metra, prvi u boji na nekom stadionu u Srbiji.' },
+    text: 'Za Evropsko prvenstvo za juniore u atletici postavljen je semafor od 41 kvadratnog metra, prvi u boji na nekom stadionu u Srbiji.' },
   { year: 2011, title: 'Svetlo posle sedam godina', has: ['west', 'roof', 'north', 'track', 'board', 'lights4'], now: ['lights4'],
     text: 'Podignuta su četiri nova reflektora, jačine 1.700 luksa.' },
   { year: 2013, title: 'Južna tribina', has: ['west', 'roof', 'north', 'track', 'board', 'lights4', 'south'], now: ['south'],
@@ -77,7 +77,7 @@ export const TIMELINE = [
 
 export const STANDS = [
   { id: 'west', name: 'Zapad', cap: '4.302', text: 'Jedina natkrivena tribina. Tu su svečana loža sa 149 mesta, galerije „66“ i „89“ sa 67 i 88 mesta i novinarska loža za 48 predstavnika medija.' },
-  { id: 'east', name: 'Istok', cap: '2.772', text: 'Niska tribina pravom stranom terena, preko puta zapada. Karte su ovde najpovoljnije: 500 dinara za kategoriju II i 300 za kategoriju III.' },
+  { id: 'east', name: 'Istok', cap: '2.772', text: 'Niska tribina duž prave strane terena, preko puta zapadne. Karte su ovde najpovoljnije: 500 dinara za kategoriju II i 300 za kategoriju III.' },
   { id: 'north', name: 'Sever', cap: '3.994', text: 'Visoka krivina iza gola. Završena je 1991, a stolice je dobila 2007. godine. U cenovniku za sezonu 2026/27 nema karata za ovu tribinu.' },
   { id: 'south', name: 'Jug', cap: '3.480', text: 'Krivina iz odvojenih blokova, renovirana 2013. Ispod nje su svlačionice i pres sala. Na utakmicama je samo za gostujuće navijače.' },
 ];
@@ -98,8 +98,8 @@ export const facts = [
   { big: '1914', text: 'Svetloplave dresove za prvu utakmicu Vojvodine sašila je majka igrača Milorada Milićeva.' },
   { big: '26', text: 'Toliko godina imao je Kosta Hadži kada je 1924. postao prvi trener u istoriji kluba.' },
   { big: '1933', text: 'Prva večernja utakmica u Novom Sadu igrana je pod velikim sijalicama okačenim o bandere.' },
-  { big: '1966', text: 'Te godine klub je dobio nadimak Voša, skraćeno od „Vojvodina šampion“.' },
-  { big: '74.', text: 'U tom minutu golman Ilija Pantelić dao je gol Atletiku iz Madrida, pošto mu je penal odbranjen.' },
+  { big: '1991', text: 'Te godine Vujadin Boškov je kao trener osvojio titulu prvaka Italije sa Sampdorijom.' },
+  { big: '74.', text: 'U tom minutu gol Atletiku iz Madrida dao je Vojvodinin golman, Ilija Pantelić.' },
   { big: '6:1', text: 'Tim rezultatom Srbija je na Karađorđu 2012. pobedila Vels u kvalifikacijama za Svetsko prvenstvo.' },
 ];
 

@@ -6,35 +6,36 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function createStage({ onSector, onSeat, seatState }) {
   const view = $('#view'), cv = $('#air'), g = cv.getContext('2d'), chips = [...document.querySelectorAll('.spot')];
-  let mode = 'air', w = 1, h = 1, dpr = 1, zone = [0, 1], scene = {}, drift = !calm, visible = true, dirty = true, last = performance.now(), clock = 0, hover = null;
+  let odd = false, slack = 0, mode = 'air', w = 1, h = 1, dpr = 1, zone = [0, 1], scene = {}, drift = !calm, visible = true, dirty = true, last = performance.now(), clock = 0, hover = null;
   const cam = { x: 640, y: 360, z: 1 }, goal = { ...cam }, eye = { yaw: -24, pitch: 9, fov: 60 }, look = { ...eye };
 
   /* ---------- pictures: a small one is inside the page, the sharp ones follow ---------- */
   const pics = {}, get = (k, src) => { if (pics[k]) return pics[k]; const i = new Image(); pics[k] = i; i.decoding = 'async'; i.onload = () => { i.ok = true; dirty = true; }; i.onerror = () => { delete pics[k]; }; i.src = src; return i; };
   const small = getComputedStyle(cv).backgroundImage.slice(5, -2); get('s', small); get('m', 'img/air.webp');
-  const detail = () => { for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) get('d' + i + j, `img/air-${i}${j}.webp`); };
 
   /* ---------- camera ---------- */
   const top = () => scene.booking ? 0 : mode === 'air' && w < h ? HEAD - 14 : 0;
-  const floor = () => Math.max(w / W, (zone[1] - zone[0]) / H);
+  /** Width of the photo: all of it, or what the side panel leaves in landscape phones. */
+  const wide = () => w - (scene.booking ? scene.side || 0 : 0);
+  const floor = () => Math.max(wide() / W, (zone[1] - zone[0]) / H);
   const mid = () => (zone[0] + zone[1]) / 2;
-  function hold(c) { c.z = clamp(c.z, floor(), 26); const a = w / 2 / c.z, b = (zone[1] - zone[0]) / 2 / c.z; c.x = clamp(c.x, a, W - a); c.y = clamp(c.y, b, H - b); if (a * 2 >= W) c.x = W / 2; if (b * 2 >= H) c.y = H / 2; }
+  function hold(c) { c.z = clamp(c.z, floor(), 26); const a = wide() / 2 / c.z, b = (zone[1] - zone[0]) / 2 / c.z; c.x = clamp(c.x, a, W - a); c.y = clamp(c.y, b, H - b); if (a * 2 >= W) c.x = W / 2; if (b * 2 >= H) c.y = H / 2; }
   function rest(now) {
     zone = scene.booking ? [0, h - scene.panel] : w < h ? [top(), top() + h * .56] : [0, h];
     if (scene.booking) {
       const s = STANDS[scene.stand], q = s.sectors[scene.sector - 1], pts = q ? q.outline : null;
       const [x0, y0, x1, y1] = pts ? [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))] : s.box;
-      const bar = 74, room = zone[1] - bar, z = Math.min(w * .9 / (x1 - x0), room * (q ? .84 : .74) / (y1 - y0));
+      const bar = 74, room = zone[1] - bar, z = Math.min(wide() * .9 / (x1 - x0), room * (q ? .84 : .74) / (y1 - y0));
       goal.z = Math.max(z, floor()); goal.x = (x0 + x1) / 2; goal.y = (y0 + y1) / 2 - bar / 2 / goal.z;
       if (q && scene.seat) { // come closer to the chosen seat, so its neighbours can be told apart
         const [r, c] = scene.seat, p = q.at((c - .5) / s.cols, (r - .5) / s.rows), t = q.at((c + .5) / s.cols, (r - .5) / s.rows), e = q.at((c - .5) / s.cols, (r + .5) / s.rows), unit = Math.min(Math.hypot(t[0] - p[0], t[1] - p[1]), Math.hypot(e[0] - p[0], e[1] - p[1]));
         goal.z = clamp(Math.max(19 / unit, cam.z), goal.z, 26); goal.x = p[0]; goal.y = p[1] - bar / 2 / goal.z;
       }
     } else if (w < h) { goal.z = floor(); goal.x = 560; goal.y = 360; }
-    else { goal.z = floor() * 1.1; goal.x = 640; goal.y = 720; }
+    else { goal.z = floor() * 1.1; goal.x = 640; goal.y = Math.min(720, 150 + (h / 2 - HEAD) / goal.z); }
     hold(goal); if (now || calm) Object.assign(cam, goal); dirty = true;
   }
-  const to = p => [(p[0] - cam.x) * cam.z + w / 2, (p[1] - cam.y) * cam.z + mid()], from = (x, y) => [(x - w / 2) / cam.z + cam.x, (y - mid()) / cam.z + cam.y];
+  const to = p => [(p[0] - cam.x) * cam.z + wide() / 2, (p[1] - cam.y) * cam.z + mid()], from = (x, y) => [(x - wide() / 2) / cam.z + cam.x, (y - mid()) / cam.z + cam.y];
 
   /* ---------- drawing ---------- */
   const COLOR = { free: ['#e0162d', '#a50d20'], x: ['#4b4346', '#342d30'], on: ['#ffffff', '#d9cfd0'], hot: ['#ff6a78', '#d4142a'] };
@@ -55,20 +56,23 @@ export function createStage({ onSector, onSeat, seatState }) {
     }
   }
   function drawAir() {
-    const x = w / 2 - cam.x * cam.z, y = mid() - cam.y * cam.z, z = cam.z; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#16060a'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high';
-    const m = pics.m?.ok ? pics.m : pics.s?.ok ? pics.s : null; if (m) g.drawImage(m, x, y, W * z, H * z);
-    if (z * dpr > 1.9) { detail(); for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) { const d = pics['d' + i + j], X = x + i * 320 * z, Y = y + j * 360 * z; if (d?.ok && X < w && Y < h && X + 320 * z > 0 && Y + 360 * z > 0) g.drawImage(d, X, Y, 320 * z + .5, 360 * z + .5); } }
+    const x = wide() / 2 - cam.x * cam.z, y = mid() - cam.y * cam.z, z = cam.z; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#16060a'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high';
+    // sharp tiles only where they are seen; the whole photo underneath only while some are missing
+    const parts = []; if (z * dpr > 2.3) for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) { const X = x + i * 320 * z, Y = y + j * 360 * z; if (X < wide() && Y < zone[1] && X + 320 * z > 0 && Y + 360 * z > 0) parts.push([get('d' + i + j, `img/air-${i}${j}.webp`), X, Y]); }
+    const m = pics.m?.ok ? pics.m : pics.s?.ok ? pics.s : null; if (m && !(parts.length && parts.every(p => p[0].ok))) g.drawImage(m, x, y, W * z, H * z);
+    for (const [d, X, Y] of parts) if (d.ok) g.drawImage(d, X, Y, 320 * z + .5, 360 * z + .5);
     if (scene.booking && scene.sector) seats();
     const kids = $('#map').children; for (let i = 0; i < kids.length; i++) { const q = STANDS[scene.stand].sectors[i], m2 = to(q.mid); kids[i].children[0].setAttribute('points', q.outline.map(p => to(p).map(n => n.toFixed(1)).join()).join(' ')); kids[i].children[1].setAttribute('x', m2[0]); kids[i].children[1].setAttribute('y', m2[1]); }
   }
   function draw() {
     let put; if (mode === 'air') { drawAir(); put = s => to(s.chip); } else { const p = drawPano(eye, w, h); put = s => p(s.yaw, -3.4); }
-    if (!scene.booking) for (const b of chips) { const p = put(STANDS[b.dataset.stand]); b.hidden = !p || p[0] < 56 || p[0] > w - 56; if (p) b.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px)`; }
+    if (!scene.booking) for (const b of chips) { const p = put(STANDS[b.dataset.stand]); const arrow = p && Math.abs(p[1] - h * .42) < 48 ? 118 : 56; b.hidden = !p || p[0] < -20 || p[0] > w + 20 || p[1] < 104 || p[1] > h - 130; if (p) b.style.transform = `translate(${clamp(p[0], arrow, w - arrow).toFixed(1)}px,${p[1].toFixed(1)}px)`; }
   }
   function frame(now) {
-    requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .1); last = now; if (!visible || document.hidden) return;
+    requestAnimationFrame(frame); const dt = Math.min((now - last) / 1000, .1); last = now; slack += dt; if (!visible || document.hidden) return;
     if (drift && !scene.booking && !drag) { clock += dt; if (mode === 'pitch') look.yaw += dt * 2.2; else { goal.x = (w < h ? 590 : 640) + Math.sin(clock * .16) * (w < h ? 230 : 26); hold(goal); } dirty = true; }
-    if (!dirty) return; dirty = false; const k = calm ? 1 : 1 - Math.exp(-dt * (drag ? 18 : 5));
+    if (!dirty) return; if (drift && !drag && !scene.booking && (odd = !odd)) return; dirty = false; // slow drift needs 30 frames a second
+    const k = calm ? 1 : 1 - Math.exp(-Math.min(slack, .1) * (drag ? 18 : 5)); slack = 0;
     for (const [c, q, e] of mode === 'air' ? [[cam, goal, .01]] : [[eye, look, .004]]) for (const n in c) { const d = q[n] - c[n]; if (Math.abs(d) > (n === 'z' ? .002 : e)) { c[n] += d * k; dirty = true; } else c[n] = q[n]; }
     draw();
   }
@@ -86,11 +90,11 @@ export function createStage({ onSector, onSeat, seatState }) {
   };
   view.addEventListener('pointerdown', e => {
     if (own(e) || e.button) return; touches.set(e.pointerId, [e.clientX, e.clientY]); moved = 0;
-    if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = [Math.hypot(a[0] - b[0], a[1] - b[1]), goal.z]; drag = null; moved = 9; } else drag = [e.clientX, e.clientY, { ...goal }, { ...look }];
+    if (touches.size === 2) { const [a, b] = [...touches.values()]; pinch = [Math.hypot(a[0] - b[0], a[1] - b[1]), goal.z, from((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)]; drag = null; moved = 9; } else drag = [e.clientX, e.clientY, { ...goal }, { ...look }];
   });
   addEventListener('pointermove', e => {
     if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
-    if (pinch && touches.size === 2 && scene.booking) { const [a, b] = [...touches.values()]; goal.z = pinch[1] * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch[0]; hold(goal); dirty = true; return; }
+    if (pinch && touches.size === 2 && scene.booking) { const [a, b] = [...touches.values()]; goal.z = clamp(pinch[1] * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch[0], floor(), 26); goal.x = pinch[2][0] - ((a[0] + b[0]) / 2 - wide() / 2) / goal.z; goal.y = pinch[2][1] - ((a[1] + b[1]) / 2 - mid()) / goal.z; hold(goal); dirty = true; return; }
     if (!drag) { if (scene.sector && e.pointerType === 'mouse') { const s = own(e) ? null : seatAt(e.clientX, e.clientY); if (String(s) !== String(hover)) { hover = s; view.classList.toggle('seat', !!s); dirty = true; } } return; }
     const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; moved = Math.max(moved, Math.hypot(dx, dy)); if (moved < 6) return; drift = false; view.classList.add('drag');
     if (mode === 'air') { goal.x = drag[2].x - dx / goal.z; if (scene.booking || e.pointerType === 'mouse') goal.y = drag[2].y - dy / goal.z; hold(goal); }
@@ -105,7 +109,7 @@ export function createStage({ onSector, onSeat, seatState }) {
   return {
     /** The booking state decides what the camera frames. */
     set(s) { if (s.booking && mode === 'pitch') this.mode('air'); scene = s; hover = null; if (w !== view.clientWidth || h !== view.clientHeight) { const c = { ...cam }; resize(); Object.assign(cam, c); } rest(); },
-    mode(m) { mode = m; document.documentElement.classList.toggle('pitch', m === 'pitch'); if (m === 'pitch') buildPano($('#cube')); drift = !calm; clock = 0; rest(m === 'air'); dirty = true; },
+    mode(m) { mode = m; document.documentElement.classList.toggle('ground', m === 'pitch'); if (m === 'pitch') buildPano($('#cube')); drift = !calm; clock = 0; rest(m === 'air'); dirty = true; },
     get isPitch() { return mode === 'pitch'; },
     step(d) { drift = false; if (mode === 'pitch') look.yaw += d * 45; else { goal.x += d * w / goal.z * .45; hold(goal); } dirty = true; },
     paint() { dirty = true; },

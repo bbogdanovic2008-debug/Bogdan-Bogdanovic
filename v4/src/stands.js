@@ -12,7 +12,7 @@ const lines = {
 export const STANDS = {
   W: { name: 'Zapad', letter: 'Z', rows: 21, cols: 27, yaw: 0, chip: [566, 268], info: '4.302 mesta, jedina natkrivena tribina.' },
   N: { name: 'Sever', letter: 'S', rows: 22, cols: 36, yaw: 90, chip: [985, 232], info: '3.994 mesta. Sever nije u cenovniku kluba za ovu sezonu, pa su karte i cene ovde primer.' },
-  E: { name: 'Istok', letter: 'I', rows: 11, cols: 42, yaw: 180, chip: [842, 412], info: '2.772 mesta naspram zapada.' },
+  E: { name: 'Istok', letter: 'I', rows: 11, cols: 42, yaw: 180, chip: [842, 412], info: '2.772 mesta preko puta zapadne tribine.' },
   S: { name: 'Jug', letter: 'J', rows: 20, cols: 40, yaw: 270, chip: [222, 338], info: '3.480 mesta, samo za gostujuće navijače. Cene za jug su primer.' },
 };
 const curve = (a, m, b, t) => { const c = 1 - t; return [0, 1].map(i => m ? c * c * a[i] + 2 * c * t * (2 * m[i] - (a[i] + b[i]) / 2) + t * t * b[i] : c * a[i] + t * b[i]); };

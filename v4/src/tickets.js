@@ -343,7 +343,7 @@ export function createTickets({ onChange, onLocate } = {}) {
       const ul = el('ul', 'tk-list');
       ul.append(...byDate(confirmed).flatMap(([, l]) => l.map(ticketCard)));
       s.append(heading('Potvrđene karte', confirmed.length));
-      s.append(el('p', 'tk-lead', 'Ovo su primerci za uspomenu. Pravu kartu za isto mesto potraži na zvaničnoj prodaji kluba.'));
+      s.append(el('p', 'tk-lead', 'Ovo su primerci za uspomenu. Prave karte potraži na zvaničnoj prodaji kluba.'));
       if (basket.length) s.append(officialLink()); // otherwise it is pinned in the footer
       s.append(ul);
       body.append(s);
@@ -362,12 +362,14 @@ export function createTickets({ onChange, onLocate } = {}) {
     } else if (confirmed.length) {
       foot.append(officialLink());
     }
-    foot.append(el('p', 'tk-note', 'Konceptni projekat, nije zvanični sajt kluba. Ovde se ništa ne naplaćuje.'));
+    foot.append(el('p', 'tk-note', 'Primeri karata, ne važe za ulaz. Ovo nije zvanični sajt kluba i ništa se ne naplaćuje.'));
     translit(dialog);
     body.scrollTop = scroll;
   }
 
+  let openedAt = 0; // a fast double click on "Dodaj kartu" must not close what the first click opened
   function open() {
+    openedAt = performance.now();
     if (dialog.open) return;
     render();
     dialog.showModal();
@@ -388,7 +390,7 @@ export function createTickets({ onChange, onLocate } = {}) {
   // Only a press that starts AND ends on the backdrop closes the drawer.
   let pressed = false;
   dialog.addEventListener('pointerdown', (e) => { pressed = e.target === dialog; });
-  dialog.addEventListener('click', (e) => { if (pressed && e.target === dialog) close(); });
+  dialog.addEventListener('click', (e) => { if (pressed && e.target === dialog && performance.now() - openedAt > 500) close(); });
   // Card tilt and foil sheen follow a mouse; CSS ignores the values under reduced motion.
   let tilted = null;
   const untilt = () => {

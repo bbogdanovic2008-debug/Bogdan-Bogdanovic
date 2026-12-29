@@ -1,7 +1,7 @@
 import { MATCHES, PRICES, NO_PRICE, NO_TIME, OFFICIAL_SALES, fmtDate } from './matches.js';
 import * as C from './content.js';
 
-const MON = ['januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'];
+const MON = ['januara', 'februara', 'marta', 'aprila', 'maja', 'juna', 'jula', 'avgusta', 'septembra', 'oktobra', 'novembra', 'decembra'];
 const parts = (iso) => iso.split('-').map(Number);
 const day = (iso) => parts(iso)[2];
 const month = (iso) => MON[parts(iso)[1] - 1];
@@ -133,7 +133,7 @@ function utakmice() {
       <div class="s-in">
         <h3 class="s-h3">Na Karađorđu</h3>
         <ul class="s-homelist">${home.map((m) => `<li>
-          <p class="s-date"><span class="foil">${day(m.date)}</span> ${month(m.date)}</p>
+          <p class="s-date"><span class="foil">${day(m.date)}.</span> ${month(m.date)}</p>
           <p class="s-opp">${m.opponent}</p>
           <p class="s-price">${priceRange(m.cat)}<br>Kategorija ${roman(m.cat)}</p>
           <button type="button" class="s-btn" data-book="${m.id}" aria-label="Izaberi sedište, Vojvodina – ${m.opponent}">Izaberi sedište</button>
@@ -169,7 +169,7 @@ function tim() {
     ${C.SQUAD.map((l) => `<div class="s-line" data-line="${l.id}"><h3 class="s-h3">${l.name}</h3>
       <ul>${l.players.map(([n, f, s, c]) => `<li><span class="s-num foil">${n}</span><span class="s-pname">${f} <b>${s}</b></span><span class="s-country">${c}</span></li>`).join('')}</ul></div>`).join('')}
     <div class="s-scorers"><h3 class="s-h3">Strelci ove sezone</h3>
-      <ol>${C.SCORERS.map(([n, g]) => `<li><span>${n}</span><i aria-hidden="true"><i style="width:${(g / max) * 100}%"></i></i><b>${g}<span class="s-vh"> golova</span></b></li>`).join('')}</ol></div>
+      <ol>${C.SCORERS.map(([n, g]) => `<li><span>${n}</span><i aria-hidden="true"><i style="width:${(g / max) * 100}%"></i></i><b>${g}<span class="s-vh"> ${g % 10 > 1 && g % 10 < 5 && (g < 10 || g > 20) ? 'gola' : 'golova'}</span></b></li>`).join('')}</ol></div>
   </div></section>`;
 }
 
@@ -192,7 +192,7 @@ function stadion() {
       <div class="s-planwrap">${bigPlan()}</div>
       <ul class="s-stands">${C.STANDS.map((s) => `<li data-stand="${s.id}">
         <button type="button" class="s-standbtn" data-stand="${s.id}" aria-expanded="false" aria-controls="st-${s.id}"><span class="s-sname">${s.name}</span><span class="s-cap foil">${s.cap}</span></button>
-        <div class="s-sdata" id="st-${s.id}"><p>${s.text}</p><button type="button" class="s-btn" data-view="${s.id}">Pogled sa tribine ${s.name}</button></div></li>`).join('')}</ul>
+        <div class="s-sdata" id="st-${s.id}"><p>${s.text}</p><button type="button" class="s-btn" data-view="${s.id}">Izaberi mesto: ${s.name}</button></div></li>`).join('')}</ul>
     </div></div>
   </section>`;
 }
@@ -266,7 +266,7 @@ const foot = () => `<footer id="kontakt" class="s-foot"><div class="s-in">
   <div><h2 class="s-foot-h">Stadion Karađorđe</h2><p>Dimitrija Tucovića 1, 21000 Novi Sad</p><p>Ponedeljak–petak, 8–16 časova</p><p><a class="s-link notranslit" href="mailto:office@fcvojvodina.co.rs">office@fcvojvodina.co.rs</a></p></div>
   <div><h2 class="s-foot-h">FC „Vujadin Boškov“</h2><p>Novosadski put 114, 21203 Veternik</p><p><a class="s-link" href="tel:+381212101885">+381 21 2101 885</a></p></div>
   <nav aria-label="Spoljne veze"><ul><li>${ext(C.LINKS.site, 'Zvanični sajt', 's-link')}</li><li>${ext(C.LINKS.shop, 'Prodavnica', 's-link')}</li>${C.LINKS.social.map(([n, u]) => `<li>${ext(u, n, 's-link notranslit')}</li>`).join('')}</ul></nav>
-  <p class="s-legal">Konceptni redizajn. Nije zvanični sajt FK Vojvodina.</p>
+  <p class="s-legal">Nezvanični predlog redizajna. Ovo nije zvanični sajt FK Vojvodine.</p>
 </div></footer>`;
 
 export function mountSections(rootEl, { onBook = () => {}, onView = () => {} } = {}) {

@@ -24,13 +24,16 @@ $('#menu').onclick = () => menu(!$('#nav').classList.contains('open')); $('#nav'
 
 /* ---------- the stage ---------- */
 const view = $('#view'), stage = createStage({ onSector: n => openSector(n), onSeat: (r, c) => choose(r, c), seatState: (r, c) => { const id = idOf(r, c); return mine(id) || picked === id ? 'on' : isTaken(stand, sector, r, c, mi()) ? 'x' : ''; } });
-const frameUp = () => stage.set(booking ? { booking, stand, sector, seat: picked && picked.split('-').slice(1).map(Number), panel: $('#panel').offsetHeight } : {});
-const setMode = m => { stage.mode(m); const air = m === 'air'; say($('#look'), air ? 'Sa terena 360°' : 'Iz vazduha'); say($('#credit'), air ? 'Foto: Gradske info' : 'Foto: New Digital Vision'); $('#credit').href = air ? 'https://www.youtube.com/watch?v=mJNcX10OALw' : 'https://www.newdigitalvision.com/novisad/fcvojvodina01.html'; say($('#note'), air ? 'Koncept, nije zvanični sajt' : 'Snimak pre 2013.'); };
+const docked = () => matchMedia('(max-height:480px) and (orientation:landscape)').matches;
+const frameUp = () => stage.set(booking ? { booking, stand, sector, seat: picked && picked.split('-').slice(1).map(Number), ...(docked() ? { side: $('#panel').offsetWidth, panel: 0 } : { panel: $('#panel').offsetHeight }) } : {});
+const setMode = m => { stage.mode(m); const air = m === 'air'; say($('#look'), air ? 'Sa terena 360°' : 'Iz vazduha'); if (air) say($('#creditName'), 'Gradske info'); else $('#creditName').textContent = 'New Digital Vision'; $('#credit').href = air ? 'https://www.youtube.com/watch?v=mJNcX10OALw' : 'https://www.newdigitalvision.com/novisad/fcvojvodina01.html'; say($('#note'), air ? 'Koncept, nije zvanični sajt' : 'Snimak pre 2013.'); };
 $('#tl').onclick = () => stage.step(-1); $('#tr').onclick = () => stage.step(1);
 
 /* ---------- booking ---------- */
 const L = () => STANDS[stand], idOf = (r, c) => `${L().letter}${sector}-${r}-${c}`, mine = id => tickets.has(id, match), mi = () => MATCHES.findIndex(m => m.id === match);
-const money = p => p === null ? 'Cena se objavljuje pre utakmice' : p.toLocaleString('sr-Latn-RS') + ' RSD';
+/** The club has no prices for these stands, so the ones here are examples. */
+const sample = () => stand === 'N' || stand === 'S';
+const money = p => p === null ? 'Cena se objavljuje pre utakmice' : p.toLocaleString('sr-Latn-RS') + (sample() ? ' RSD (primer)' : ' RSD');
 function enter(st = 'W', id) {
   if (id) { match = id; $('#match').value = id; }
   if (!booking) { opener = document.activeElement; returnY = scrollY; booking = true; if (stage.isPitch) setMode('air'); menu(false); root.classList.add('booking'); $$('.top, #sadrzaj').forEach(e => { e.inert = true; }); }
@@ -42,16 +45,18 @@ function openStand(st) {
   $$('.b-tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.stand === st));
   $('#seats').hidden = $('#pBack').hidden = $('#pFoot').hidden = true; $('#sectors').hidden = !list.length;
   $('#map').innerHTML = list.map(q => `<g data-s="${q.n}"><polygon/><text dy=".36em">${q.n}</text></g>`).join('');
-  $('#sectors').innerHTML = list.map(q => { const p = priceFor(match, s.letter + q.n); return `<button data-s="${q.n}"><b>${q.n}</b>${p ? `<span>${p.toLocaleString('sr-Latn-RS')}</span>` : ''}</button>`; }).join('');
-  say($('#pTitle'), s.name); say($('#pInfo'), list.length ? `${s.info} ${priceFor(match, s.letter + 1) === null ? 'Cenu za ovu utakmicu klub objavljuje pre meča.' : 'Izaberi sektor, cene su u dinarima.'}` : s.info); frameUp();
+  $('#sectors').innerHTML = (st === 'E' ? [...list].reverse() : list).map(q => { const p = priceFor(match, s.letter + q.n); return `<button data-s="${q.n}"><b>${q.n}</b>${p ? `<span>${p.toLocaleString('sr-Latn-RS')}</span>` : ''}</button>`; }).join('');
+  say($('#pTitle'), s.name); say($('#pInfo'), list.length ? `${s.info} ${priceFor(match, s.letter + 1) === null ? sample() ? 'Za ovu utakmicu nema cene.' : 'Cenu za ovu utakmicu klub objavljuje pre meča.' : 'Izaberi sektor, cene su u dinarima.'}` : s.info); frameUp();
+  const a = document.activeElement; if (a === document.body || !a.offsetParent) $('.b-tabs [aria-pressed=true]').focus({ preventScroll: true });
 }
 function openSector(n, focus) {
   sector = n; picked = null; root.classList.add('insector'); const s = L();
   $$('#map g').forEach(g => g.classList.toggle('on', +g.dataset.s === n));
   $('#sectors').hidden = true; $('#seats').hidden = $('#pBack').hidden = $('#pFoot').hidden = false;
   say($('#pTitle'), `${s.name} ${n}`); say($('#pInfo'), money(priceFor(match, s.letter + n))); $('#grid').style.setProperty('--c', s.cols);
-  let o = ''; for (let r = s.rows; r > 0; r--) { o += `<div role="row"><b class="row">${r}</b>`; for (let c = 1; c <= s.cols; c++) o += `<button role="gridcell" tabindex="-1" data-r="${r}" data-c="${c}">${c}</button>`; o += '</div>'; }
-  $('#grid').innerHTML = o; paint(); const b = $('#seats'); b.scrollTop = b.scrollHeight; b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; frameUp();
+  // Istok is photographed from behind, so its grid is turned the same way: pitch on top, seat 1 on the right.
+  const E = stand === 'E'; let o = ''; for (let i = 1; i <= s.rows; i++) { const r = E ? i : s.rows + 1 - i; o += `<div role="row"><b class="row">${r}</b>`; for (let j = 1; j <= s.cols; j++) { const c = E ? s.cols + 1 - j : j; o += `<button role="gridcell" tabindex="-1" data-r="${r}" data-c="${c}">${c}</button>`; } o += '</div>'; }
+  $('#grid').innerHTML = o; paint(); const b = $('#seats'), p = $('.pitch'); E ? b.prepend(p) : b.append(p); b.scrollTop = E ? 0 : b.scrollHeight; b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; frameUp();
   const first = $(`#grid [data-r="1"][data-c="${s.cols >> 1}"]`); first.tabIndex = 0; if (focus) first.focus({ preventScroll: true });
 }
 function paint() {
@@ -69,7 +74,7 @@ function confirm() { if (!picked) return; if (!mine(picked) && !tickets.add({ ma
 
 function choose(r, c) { const b = $(`#grid [data-r="${r}"][data-c="${c}"]`); if (b.className === 'x') return toast('To sedište je zauzeto.'); picked = idOf(r, c); $$('#grid [tabindex="0"]').forEach(x => { x.tabIndex = -1; }); b.tabIndex = 0; $('#toast').hidden = true; paint(); frameUp(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 $('#grid').onclick = e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.r, +b.dataset.c); };
-$('#grid').onkeydown = e => { const d = { ArrowUp: [1, 0], ArrowDown: [-1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key], b = e.target.closest('button'); if (!d || !b) return; e.preventDefault(); const n = $(`#grid [data-r="${+b.dataset.r + d[0]}"][data-c="${+b.dataset.c + d[1]}"]`); if (n) { b.tabIndex = -1; n.tabIndex = 0; n.focus(); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } };
+$('#grid').onkeydown = e => { const d = { ArrowUp: [1, 0], ArrowDown: [-1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key], b = e.target.closest('button'); if (!d || !b) return; e.preventDefault(); const k = stand === 'E' ? -1 : 1, n = $(`#grid [data-r="${+b.dataset.r + d[0] * k}"][data-c="${+b.dataset.c + d[1] * k}"]`); if (n) { b.tabIndex = -1; n.tabIndex = 0; n.focus(); n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } };
 $('#sectors').onclick = e => { const b = e.target.closest('button'); if (b) openSector(+b.dataset.s, true); };
 $('#sectors').onpointerover = e => { const b = e.target.closest('button'); $$('#map g').forEach(g => g.classList.toggle('hot', g.dataset.s === b?.dataset.s)); }; $('#sectors').onpointerleave = () => $$('#map g').forEach(g => g.classList.remove('hot'));
 $('#pBack').onclick = () => openStand(stand); $('#match').onchange = e => { match = e.target.value; const s = sector; openStand(stand); if (s) openSector(s); };
@@ -79,5 +84,5 @@ addEventListener('keydown', e => { if (!booking || $('dialog[open]')) return; if
 $('#script').addEventListener('click', paint);
 
 const onScroll = () => $('.top').classList.toggle('solid', scrollY > view.clientHeight - 90);
-addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', () => { if (booking) frameUp(); }); onScroll(); setMode('air');
+addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', () => { if (booking) { frameUp(); $('#grid .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }); onScroll(); setMode('air');
 window.__k = { get state() { return { booking, stand, sector, picked, match, ...stage.state() }; }, stage };

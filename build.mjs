@@ -22,9 +22,10 @@ for (const v of ['v2', 'v3']) {
 // Version 4: small page plus pictures, in dist/karadjordje-v4
 if (!existsSync('v4/public/img/air.webp')) console.log('v4: pictures are missing, see v4/NOTES.md');
 else {
-  await build({ entryPoints: ['v4/src/app.js'], bundle: true, minify: true, format: 'esm', target: ['safari15', 'chrome90', 'firefox90'], outfile: 'v4/public/app.js', loader: { '.woff2': 'dataurl', '.webp': 'dataurl' }, logLevel: 'info' });
+  await build({ entryPoints: ['v4/src/app.js'], bundle: true, minify: true, format: 'esm', target: ['safari15', 'chrome90', 'firefox90'], outfile: 'v4/public/app.js', loader: { '.woff2': 'file', '.webp': 'dataurl' }, assetNames: 'fonts/[name]', logLevel: 'info' });
   const [h, crest] = await Promise.all(['v4/public/index.html', 'v4/src/crest.svg'].map(f => readFile(f, 'utf8'))), out = 'dist/karadjordje-v4';
   await mkdir(out, { recursive: true }); await writeFile(`${out}/index.html`, h.replace('<!--CREST-->', () => crest));
   for (const f of ['app.js', 'app.css']) await cp(`v4/public/${f}`, `${out}/${f}`);
+  await cp('v4/public/fonts', `${out}/fonts`, { recursive: true });
   await cp('v4/public/img', `${out}/img`, { recursive: true });
 }

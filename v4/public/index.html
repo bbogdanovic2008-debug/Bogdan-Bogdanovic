@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Воша концепт: Карађорђе из ваздуха</title>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/onest-cyrillic-wght-normal.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/raleway-cyrillic-wght-normal.woff2">
 <link rel="preload" as="image" href="img/air.webp" fetchpriority="high">
 <meta name="claude:search" content="Unofficial concept redesign of a football club website in Serbian Cyrillic. A sharp aerial photo of the Karađorđe stadium fills the first screen; you move around it, switch to a 360 degree view from the pitch, click a stand, choose a sector and a seat, and save a sample ticket. Below are matches, squad, stadium history, honours, news and prices, in red, white and dark wine.">
 <meta name="description" content="Концептни редизајн сајта ФК Војводина: прави стадион Карађорђе из ваздуха и у 360°, избор седишта, утакмице, тим и историја.">
@@ -32,10 +34,10 @@
     <div id="spots"></div>
     <div class="turn"><button id="tl" aria-label="Okreni levo">‹</button><button id="tr" aria-label="Okreni desno">›</button></div>
     <p class="note" id="note">Koncept, nije zvanični sajt</p>
-    <a class="credit" id="credit" href="https://www.newdigitalvision.com/novisad/fcvojvodina01.html" target="_blank" rel="noopener">Foto</a>
+    <a class="credit" id="credit" href="https://www.newdigitalvision.com/novisad/fcvojvodina01.html" target="_blank" rel="noopener">Foto: <span class="notranslit" id="creditName"></span></a>
 
     <div class="book">
-      <div class="b-top"><button class="btn line" data-act="exit">Nazad na sajt</button><label class="b-match"><span>Utakmica</span><select id="match"></select></label><button class="btn line b-cart" data-act="tickets">Moje karte <i id="count2" hidden></i></button></div>
+      <div class="b-top"><button class="btn line" data-act="exit">Nazad<span class="wide"> na sajt</span></button><label class="b-match"><span>Utakmica</span><select id="match"></select></label><button class="btn line b-cart" data-act="tickets">Moje karte <i id="count2" hidden></i></button></div>
       <div class="panel" id="panel">
         <div class="p-head"><div><h2 id="pTitle"></h2><p id="pInfo"></p></div><button class="btn line" id="pBack" hidden>Cela tribina</button></div>
         <div class="p-sectors" id="sectors" role="group" aria-label="Sektor"></div>
@@ -49,7 +51,7 @@
 </section>
 <div id="sadrzaj" class="sections"></div>
 </main>
-<noscript><p class="nojs">Овај преглед не покреће сајт. Преузми фајл и отвори га у прегледачу Chrome или Safari.</p></noscript>
+<noscript><p class="nojs">За овај сајт укључи JavaScript.</p></noscript>
 <script type="module" src="app.js"></script>
 </body>
 </html>

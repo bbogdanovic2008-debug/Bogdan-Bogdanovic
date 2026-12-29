@@ -32,9 +32,9 @@ export function priceFor(matchId, sector) {
   return PRICES[match?.cat]?.[zone(sector)] ?? null;
 }
 
-const MONTHS = ['januar', 'februar', 'mart', 'april', 'maj', 'jun', 'jul', 'avgust', 'septembar', 'oktobar', 'novembar', 'decembar'];
+const MONTHS = ['januara', 'februara', 'marta', 'aprila', 'maja', 'juna', 'jula', 'avgusta', 'septembra', 'oktobra', 'novembra', 'decembra'];
 
-/** '2027-02-13' -> '13. februar 2027.' Reads the string itself, so no time zone is involved. */
+/** '2027-02-13' -> '13. februara 2027.' Reads the string itself, so no time zone is involved. */
 export const fmtDate = (iso) => {
   const [y, m, d] = iso.split('-').map(Number);
   return `${d}. ${MONTHS[m - 1]} ${y}.`;
